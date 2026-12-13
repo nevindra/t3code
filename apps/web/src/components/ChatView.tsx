@@ -3963,7 +3963,6 @@ export default function ChatView(props: ChatViewProps) {
     keybindings,
     "rightPanel.toggleMaximized",
   );
-  const panelToggleControls = <PanelLayoutControls {...panelToggleControlProps} />;
   // With no chat header, the panel toggles sit in the composer footer and the thread details
   // popover opens from them.
   const composerPanelControls = (
@@ -4735,16 +4734,13 @@ export default function ChatView(props: ChatViewProps) {
             getShortcutContext={getShortcutContextStable}
             maximized={rightPanelMaximized}
             layoutControls={
-              rightPanelOpen ? (
-                <div className="mr-px flex items-center gap-1">
-                  {chatPane === null ? (
-                    <RightPanelMaximizeControl
-                      maximized={rightPanelMaximized}
-                      onToggle={toggleRightPanelMaximizedStable}
-                      shortcutLabel={rightPanelMaximizeShortcutLabel}
-                    />
-                  ) : null}
-                  {panelToggleControls}
+              rightPanelOpen && chatPane === null ? (
+                <div className="mr-px flex items-center">
+                  <RightPanelMaximizeControl
+                    maximized={rightPanelMaximized}
+                    onToggle={toggleRightPanelMaximizedStable}
+                    shortcutLabel={rightPanelMaximizeShortcutLabel}
+                  />
                 </div>
               ) : null
             }
