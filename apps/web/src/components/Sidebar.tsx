@@ -3813,6 +3813,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       section: SidebarSection,
                       // The tree row of the project folder this row sits in.
                       folderRow?: string,
+                      folderSpansMachines?: boolean,
                     ) => {
                       const threadKey = scopedThreadKey(
                         scopeThreadRef(thread.environmentId, thread.id),
@@ -3904,6 +3905,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           environmentMachine={
                             environmentMachineById.get(thread.environmentId) ?? "server"
                           }
+                          showMachine={folderSpansMachines}
                           project={
                             projectByKey.get(`${thread.environmentId}:${thread.projectId}`) ?? null
                           }
@@ -4053,6 +4055,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       if (projectFolders !== null && item.marker === "active-placeholder") {
                         for (const folder of projectFolders) {
                           const folderRow = sidebarFolderRowId(folder.group.projectKey);
+                          const folderSpansMachines = projectGroupsSpanEnvironments([folder.group]);
                           const showMore = !folder.collapsed && folder.hiddenThreads.length > 0;
                           items.push(
                             <SidebarProjectFolderHeader
@@ -4066,7 +4069,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             />,
                           );
                           for (const thread of folder.threads) {
-                            items.push(renderThreadRow(thread, "active", folderRow));
+                            items.push(
+                              renderThreadRow(thread, "active", folderRow, folderSpansMachines),
+                            );
                           }
                           if (showMore || folder.canShowLess) {
                             items.push(

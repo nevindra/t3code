@@ -1047,7 +1047,8 @@ export function terminalStatusFromRunningIds(
   };
 }
 
-function synchronizeTerminalPulse(event: AnimationEvent<SVGSVGElement>) {
+/** Starts every status pulse on one shared clock, so pulsing icons blink together. */
+export function synchronizeStatusPulse(event: AnimationEvent<SVGSVGElement>) {
   if (event.animationName !== "status-pulse") return;
 
   for (const animation of event.currentTarget.getAnimations()) {
@@ -1105,7 +1106,7 @@ export function ThreadTerminalStatusButton({
     >
       <TerminalIcon
         className="size-3.5 motion-safe:animate-status-pulse"
-        onAnimationStart={synchronizeTerminalPulse}
+        onAnimationStart={synchronizeStatusPulse}
       />
     </SharedTooltipTrigger>
   );
@@ -1339,7 +1340,7 @@ export function ThreadRowTrailingStatus({ thread }: { thread: SidebarThreadSumma
         >
           <TerminalIcon
             className={`size-3 ${terminalStatus.pulse ? "motion-safe:animate-status-pulse" : ""}`}
-            onAnimationStart={synchronizeTerminalPulse}
+            onAnimationStart={synchronizeStatusPulse}
           />
         </SharedTooltipTrigger>
       ) : null}

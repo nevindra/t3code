@@ -3,7 +3,7 @@ import { useSharedThreadPullRequestBadge } from "~/state/pullRequests";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import { asLaunchingThread } from "@t3tools/client-runtime/state/thread-inbox";
 import { ThreadHoverCard, ThreadHoverCardTrigger } from "../ThreadHoverCard";
-import { ThreadTerminalStatusButton } from "../ThreadStatusIndicators";
+import { synchronizeStatusPulse, ThreadTerminalStatusButton } from "../ThreadStatusIndicators";
 import { discardComposerDraft } from "../../lib/discardComposerDraft";
 import { formatWorktreePathForDisplay } from "../../worktreeCleanup";
 import { contextMenuSourceOf } from "../../contextMenuSource";
@@ -675,9 +675,19 @@ const TOP_STATUS_ICONS = {
   woke: AlarmClockIcon,
 } as const;
 
-function TopStatusIcon(props: { icon: keyof typeof TOP_STATUS_ICONS; className: string }) {
+function TopStatusIcon(props: {
+  icon: keyof typeof TOP_STATUS_ICONS;
+  className: string;
+  pulse?: boolean;
+}) {
   const Icon = TOP_STATUS_ICONS[props.icon];
-  return <Icon aria-hidden className={cn("shrink-0", props.className)} />;
+  return (
+    <Icon
+      aria-hidden
+      className={cn("shrink-0", props.pulse && "motion-safe:animate-status-pulse", props.className)}
+      onAnimationStart={props.pulse ? synchronizeStatusPulse : undefined}
+    />
+  );
 }
 
 type SidebarThreadRowProps = {
@@ -723,6 +733,8 @@ type SidebarThreadRowProps = {
   jumpLabel: string | null;
   environmentLabel: string | null;
   environmentMachine: EnvironmentMachineKind;
+  /** In a project folder that spans machines, the row shows its machine in the folder gutter. */
+  showMachine?: boolean | undefined;
   project: EnvironmentProject | null;
   /** Projects whose icons the row tries, in order, when its own checkout has none. */
   projectIconFallbacks?: ReadonlyArray<EnvironmentProject> | undefined;
@@ -1777,6 +1789,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     reservesWrappedTitle: titleWraps && !titleGrows,
   })}rem`;
   const shows = (id: SidebarRowItemId) => !props.layout.hidden.some((token) => token.id === id);
+  const folderRunPulses = status === "preparing" || status === "working";
 
   if (variant !== "card") {
     const outline = variant === "outline";
@@ -1871,6 +1884,17 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             />
           }
         >
+          {inFolder && !outline && props.showMachine && props.environmentLabel !== null ? (
+            // Sits under the folder's project icon, in the room the title's indent leaves.
+            <span
+              className={cn(
+                "absolute start-(--sidebar-row-content-inset) flex size-4 -translate-y-1/2 items-center justify-center",
+                multiline ? "top-4.5" : "top-1/2",
+              )}
+            >
+              {compactEnvironment}
+            </span>
+          ) : null}
           {/* `contents` keeps one-line rows a single flex row. */}
           <div className={multiline ? "flex h-6 min-w-0 items-center gap-2.5" : "contents"}>
             {inFolder ? null : (
@@ -1969,15 +1993,24 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                     />
                   ) : inFolder && topStatus ? (
                     // Folder rows have no status line, so the status takes the time slot.
-                    // Outline rows keep the room for the title and show the icon alone.
+                    // Outline rows keep the room for the title and show the icon alone, and so
+                    // does a running thread, whose icon pulses instead.
                     <span
                       className={cn(
                         "inline-flex items-center gap-1 text-xs font-medium",
                         topStatus.className,
                       )}
                     >
-                      <TopStatusIcon icon={topStatus.icon} className="size-3" />
-                      {outline ? null : topStatus.label}
+                      <TopStatusIcon
+                        icon={topStatus.icon}
+                        className={folderRunPulses ? "size-3.5" : "size-3"}
+                        pulse={folderRunPulses}
+                      />
+                      {outline ? null : folderRunPulses ? (
+                        <span className="sr-only">{topStatus.label}</span>
+                      ) : (
+                        topStatus.label
+                      )}
                     </span>
                   ) : outline ? null : (
                     <span className="text-xs">
