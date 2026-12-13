@@ -669,6 +669,11 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
         messages,
       )
     : null;
+  const backgroundWorkStopControl = {
+    disabled: runIsLive || !canOperateThread || isStoppingBackgroundWork,
+    stopping: isStoppingBackgroundWork,
+    stop: handleStopBackgroundWorkStable,
+  };
   // The relative times read the clock; nowMinute re-renders them on the minute.
   const snoozedUntil = activeThreadShell?.snoozedUntil ?? null;
   const settledAt = activeThreadShell?.settledAt ?? null;
@@ -798,6 +803,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
     // A Stop that went unanswered needs the user; one in progress is the thread's work.
     attentionNow: runStop?.state === "unresponsive" ? runStopNow : childInputNow,
     workNow: runStop?.state === "stopping" ? runStopNow : backgroundWorkNow,
+    backgroundWorkStopControl,
     childInputNow,
     goalNow,
     handleSwitchCheckoutToThread,

@@ -171,6 +171,7 @@ import {
 import { BackgroundThreadContext } from "./chat/backgroundThread";
 import { ChatPaneContext } from "../chatPanesStore";
 import { ChatPanePortal } from "./chat/ChatPaneControls";
+import { RunningChildrenNotch } from "./chat/RunningChildrenNotch";
 import { WorkspaceMutationIdContext } from "./chat/ChatMarkdownMedia";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
@@ -2889,7 +2890,8 @@ export default function ChatView(props: ChatViewProps) {
     acknowledgeActiveThreadWoke,
     activeBranchMismatchKey,
     attentionNow,
-    workNow,
+    workNow: lifecycleWorkNow,
+    backgroundWorkStopControl,
     childInputNow,
     goalNow,
     handleSwitchCheckoutToThread,
@@ -3765,6 +3767,8 @@ export default function ChatView(props: ChatViewProps) {
   ]);
 
   const shownThreadSyncPhase = activeEnvironmentUnavailable ? null : delayedThreadSyncPhase;
+  // Background work shows in the composer's notch, so the timeline keeps only a Stop in progress.
+  const workNow = lifecycleWorkNow?.id.startsWith("background-work:") ? null : lifecycleWorkNow;
   const hasThreadNow = attentionNow !== null || workNow !== null || goalNow !== null;
   const queuedRunCount = serverProjection ? getUserQueuedThreadRuns(serverProjection).length : 0;
   // The queue control is mounted for every server thread but joins the footer only while it shows
@@ -4312,6 +4316,14 @@ export default function ChatView(props: ChatViewProps) {
                     <ChildThreadApprovals threadRef={activeThreadRef} />
                     <div className="relative">
                       <ComposerSurface.Shell contextRow={showComposerContextStrip}>
+                        {activeThreadRef && isServerThread ? (
+                          <RunningChildrenNotch
+                            threadRef={activeThreadRef}
+                            backgroundTasks={pendingBackgroundTasks}
+                            turnItems={serverProjection?.turnItems ?? EMPTY_TURN_ITEMS}
+                            backgroundStop={backgroundWorkStopControl}
+                          />
+                        ) : null}
                         <ComposerSurface.Host
                           inert={queuedRunEdit.isSaving}
                           aria-busy={queuedRunEdit.isSaving}
