@@ -7,6 +7,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useAtomValue } from "@effect/atom-react";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
+import { SidebarUsageGlance } from "./SidebarUsageGlance";
 import { shortcutLabelForCommand } from "../../keybindings";
 import {
   navigateHistory,
@@ -316,10 +317,15 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             />
           ) : null}
           {!hiddenEntries.includes("usage") ? (
-            <SidebarUtilityItem
-              icon={<ChartNoAxesColumnIcon />}
-              label={gt`Usage`}
-              onClick={handleUsageClick}
+            <SidebarUsageGlance
+              onOpen={handleUsageClick}
+              fallback={
+                <SidebarUtilityItem
+                  icon={<ChartNoAxesColumnIcon />}
+                  label={gt`Usage`}
+                  onClick={handleUsageClick}
+                />
+              }
             />
           ) : null}
         </>
