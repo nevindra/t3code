@@ -543,6 +543,8 @@ export interface ChatComposerProps {
   composerFilesRef: React.RefObject<ComposerFileAttachment[]>;
   composerTerminalContextsRef: React.RefObject<TerminalContextDraft[]>;
   composerRef: React.RefObject<ChatComposerHandle | null>;
+  /** Receives the footer slot the chat view moves its panel toggles into. */
+  panelControlsSlotRef?: ((node: HTMLDivElement | null) => void) | undefined;
   onPageScrollKeyDown: (key: "PageUp" | "PageDown") => void;
   onPageScrollKeyUp: (key: string) => void;
   onPageScrollRelease: () => void;
@@ -4909,6 +4911,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 )}
               >
                 {composerAttachButton ? <div className="me-2">{composerAttachButton}</div> : null}
+                {props.panelControlsSlotRef ? (
+                  <div
+                    ref={props.panelControlsSlotRef}
+                    className="me-2 flex shrink-0 empty:hidden"
+                  />
+                ) : null}
                 <div
                   data-chat-composer-actions="right"
                   data-chat-composer-transition-actions="true"

@@ -8,7 +8,6 @@ import { BackgroundThreadContext } from "./chat/backgroundThread";
 import { type ChatPane, ChatPaneContext, useChatPanesStore } from "../chatPanesStore";
 import { ComposerHandleContext } from "../composerHandleContext";
 import { cn } from "../lib/utils";
-import { selectThreadRightPanelState, useRightPanelStore } from "../rightPanelStore";
 import { buildThreadRouteParams } from "../threadRoutes";
 
 /**
@@ -25,13 +24,8 @@ export function ChatPanesView(props: {
   const composerHandle = use(ComposerHandleContext);
   const [row, setRow] = useState<HTMLDivElement | null>(null);
   const [panelSlot, setPanelSlot] = useState<HTMLDivElement | null>(null);
-  const [controlsSlot, setControlsSlot] = useState<HTMLDivElement | null>(null);
   const routeKey = scopedThreadKey(props.routeRef);
   const keys = props.cards.map(scopedThreadKey);
-  // An open panel carries the window controls; closed, they sit over the last card.
-  const routePanelOpen = useRightPanelStore(
-    (state) => selectThreadRightPanelState(state.byThreadKey, props.routeRef).isOpen,
-  );
 
   const openCard = (ref: ScopedThreadRef) =>
     void navigate({
@@ -60,9 +54,7 @@ export function ChatPanesView(props: {
             pane={{
               focused,
               panelSlot,
-              controlsSlot,
               row,
-              underWindowControls: index === keys.length - 1 && !routePanelOpen,
               onClose: () => closeCard(index),
             }}
           >
@@ -86,7 +78,6 @@ export function ChatPanesView(props: {
         className="flex min-h-0 shrink-0 overflow-hidden rounded-lg border bg-background empty:hidden"
         data-chat-pane-panel-slot
       />
-      <div ref={setControlsSlot} className="contents" data-chat-pane-controls-slot />
     </div>
   );
 }

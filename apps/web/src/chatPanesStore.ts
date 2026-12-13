@@ -12,15 +12,8 @@ export interface ChatPane {
   readonly focused: boolean;
   /** Where the focused card draws its right panel, beside every card. */
   readonly panelSlot: HTMLElement | null;
-  /**
-   * Where the focused card draws the window's panel controls: last in the row, so Electron
-   * reads them over every card's draggable header.
-   */
-  readonly controlsSlot: HTMLElement | null;
   /** The row of cards and panel, which the panel's width is measured against. */
   readonly row: HTMLElement | null;
-  /** The window's top-right panel controls sit over this card's header. */
-  readonly underWindowControls: boolean;
   readonly onClose: () => void;
 }
 
