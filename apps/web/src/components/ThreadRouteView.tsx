@@ -1,5 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
-import { parseScopedThreadKey, scopedThreadKey } from "@t3tools/client-runtime/environment";
+import {
+  parseScopedThreadKey,
+  scopedThreadKey,
+  scopeThreadRef,
+} from "@t3tools/client-runtime/environment";
 import { parseThreadKey, threadKey } from "@t3tools/client-runtime/state/entities";
 import { threadErrorText, visibilityParentKey } from "@t3tools/client-runtime/state/threads";
 import type { ScopedThreadRef } from "@t3tools/contracts";
@@ -10,6 +14,7 @@ import { useEffect, useState } from "react";
 
 import ChatView from "./ChatView";
 import { PoppedOutThreadState } from "./ThreadPopoutHost";
+import { ChatPanesView } from "./ChatPanesView";
 import { BackgroundThreadContext, HiddenThreadContext } from "./chat/backgroundThread";
 import { Button } from "./ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "./ui/empty";
@@ -17,6 +22,8 @@ import { SidebarInset } from "./ui/sidebar";
 import { useComposerDraftStore } from "../composerDraftStore";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
 import { useThreadPopout } from "../threadPopoutStore";
+import { resolveChatCards, useChatPanesStore } from "../chatPanesStore";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useAnyEnvironmentHiding, useQuietThreadShell } from "../state/entities";
 import { environmentUnreachableAtom } from "../state/presentation";
 import { appAtomRegistry } from "../rpc/atomRegistry";
@@ -85,6 +92,8 @@ export function ThreadRouteView({
   background?: boolean;
 }) {
   const navigate = useNavigate();
+  const storedCards = useChatPanesStore((state) => state.cards);
+  const narrowViewport = useMediaQuery("max-md");
   // Matches still name the thread being left while a navigation away from it loads.
   const navigating = useRouterState({ select: (state) => state.isLoading });
   const draftId = target.kind === "draft" ? target.draftId : null;
@@ -265,13 +274,36 @@ export function ThreadRouteView({
     );
   }
 
+  const routeThreadRef =
+    target.kind === "server"
+      ? target.threadRef
+      : draftSession
+        ? scopeThreadRef(draftSession.environmentId, draftSession.threadId)
+        : null;
+  // A narrow window keeps to one chat.
+  const cards =
+    view === null || narrowViewport
+      ? []
+      : resolveChatCards({ cards: storedCards, routeRef: routeThreadRef });
+
   return (
     <SidebarInset
       className="h-svh min-h-0 overflow-hidden overscroll-y-none md:h-dvh"
       inert={background}
     >
       <BackgroundThreadContext value={background}>
-        <HiddenThreadContext value={background}>{view}</HiddenThreadContext>
+        <HiddenThreadContext value={background}>
+          {cards.length === 0 || routeThreadRef === null ? (
+            view
+          ) : (
+            <ChatPanesView
+              routeView={view}
+              routeRef={routeThreadRef}
+              cards={cards}
+              background={background}
+            />
+          )}
+        </HiddenThreadContext>
       </BackgroundThreadContext>
       {background ? null : redirect}
     </SidebarInset>

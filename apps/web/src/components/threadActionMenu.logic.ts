@@ -7,6 +7,7 @@ import { m, type MessageResolver } from "../i18n/messages";
 export type ThreadActionMenuId =
   | "find"
   | "popout"
+  | "open-split"
   | "new-thread-on-branch"
   | "turn-into-project"
   | "project-settings"
@@ -109,6 +110,8 @@ export interface ThreadActionMenuState {
   /** Labs pop-out windows are on, or the thread has a window to return from. */
   readonly canPopout?: boolean;
   readonly isPoppedOut?: boolean;
+  /** A thread other than the open one, which can show beside it in the main area. */
+  readonly canOpenInSplit?: boolean;
   /** False where no inline title editor is rendered, such as sidebar search results. */
   readonly canRename?: boolean;
   readonly grouped?: boolean;
@@ -167,6 +170,7 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
     "organize",
     "hand-off",
     "popout",
+    "open-split",
     "new-thread-on-branch",
     "project-settings",
     "mark-unread",
@@ -484,6 +488,9 @@ export function buildSidebarThreadMenuItems(
       ),
     ],
     [
+      ...(state.canOpenInSplit
+        ? [{ id: "open-split" as const, label: resolve(msg("Open beside")) }]
+        : []),
       ...(state.canPopout
         ? [
             {

@@ -16,6 +16,11 @@ export const loadThreadPullRequestsPanel = () =>
     default: module.ThreadPullRequestsPanel,
   }));
 
+export const loadThreadIssuesPanel = () =>
+  import("../issue/ThreadIssuesPanel").then((module) => ({
+    default: module.ThreadIssuesPanel,
+  }));
+
 export function preloadPullRequestDetailPanel(): void {
   preloadChunk(loadPullRequestDetailPanel);
 }
@@ -28,6 +33,10 @@ export function preloadThreadPullRequestsPanel(): void {
   preloadChunk(loadThreadPullRequestsPanel);
 }
 
+export function preloadThreadIssuesPanel(): void {
+  preloadChunk(loadThreadIssuesPanel);
+}
+
 export function preloadRightPanelSurface(kind: RightPanelSurface["kind"]): void {
   switch (kind) {
     case "pull-request":
@@ -38,6 +47,9 @@ export function preloadRightPanelSurface(kind: RightPanelSurface["kind"]): void 
       return;
     case "pull-requests":
       preloadThreadPullRequestsPanel();
+      return;
+    case "issues":
+      preloadThreadIssuesPanel();
       return;
     default:
       return;

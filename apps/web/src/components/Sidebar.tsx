@@ -111,6 +111,7 @@ import {
 } from "../keybindings";
 import { isModelPickerOpen } from "../modelPickerVisibility";
 import { isMacPlatform } from "~/lib/utils";
+import { chatCardStates, useChatPanesStore } from "~/chatPanesStore";
 import { readLocalApi } from "../localApi";
 import { configuredHostedAppUrl } from "../hostedPairing";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
@@ -139,6 +140,7 @@ import {
   useThreadActions,
 } from "../hooks/useThreadActions";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useProjectPin } from "../hooks/useProjectGroupUpdate";
 import { useSidebarProjectGroups } from "../hooks/useSidebarProjectGroups";
 import { isCommandPaletteOpen, openCommandPalette } from "../commandPaletteBus";
@@ -1158,6 +1160,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     routeDraftRedirect,
   );
   const routeThreadKey = routeThreadRef ? scopedThreadKey(routeThreadRef) : null;
+  const storedChatCards = useChatPanesStore((state) => state.cards);
+  const singleChatCard = useMediaQuery("max-md");
+  // Marks the cards even while an unrelated thread is open alone, so the way back stays visible.
+  const chatCardByKey = chatCardStates(singleChatCard ? [] : storedChatCards, routeThreadKey);
 
   // A selection made under one scope can hold threads the next scope hides.
   // The viewport outlives the scope and does not anchor, so a new list starts at the top.
@@ -1703,8 +1709,21 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   };
 
   const readOpensPullRequestsInRightPanel = useStableCallback(() => routeThreadRef !== null);
+  // A thread opens as another chat card in the main area, beside the open thread.
+  const canOpenInSplit = (threadRef: ScopedThreadRef) =>
+    routeThreadKey !== null && routeThreadKey !== scopedThreadKey(threadRef);
+  const openThreadInSplit = (threadRef: ScopedThreadRef) => {
+    if (!canOpenInSplit(threadRef) || routeThreadRef === null) return;
+    useChatPanesStore.getState().add(threadRef, routeThreadRef);
+    navigateToThread(threadRef);
+  };
   const handleThreadClick = (event: ReactMouseEvent, threadRef: ScopedThreadRef) => {
     if (isSidebarNestedLinkClick(event.target)) return;
+    if (event.altKey && canOpenInSplit(threadRef)) {
+      event.preventDefault();
+      openThreadInSplit(threadRef);
+      return;
+    }
     const isMac = isMacPlatform(navigator.platform);
     const isModClick = isMac ? event.metaKey : event.ctrlKey;
     const threadKey = scopedThreadKey(threadRef);
@@ -3234,6 +3253,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               canRename: !fromSearch,
               // With Labs off, an open window still offers its way back.
               canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
+              canOpenInSplit: canOpenInSplit(threadRef),
               isPoppedOut: wasPoppedOut,
               ...(threadKey === routeThreadKey
                 ? { shortcutLabel: (command) => shortcutLabelForCommand(keybindings, command) }
@@ -3280,6 +3300,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           case "popout":
             if (wasPoppedOut) closeThreadPopout(threadRef);
             else popOutThread(threadRef);
+            return;
+          case "open-split":
+            openThreadInSplit(threadRef);
             return;
           case "settle":
             attemptSettle(threadRef);
@@ -3872,6 +3895,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           }
                           wokeAt={threadWokeAt(thread, { now: snoozeNow })}
                           isActive={routeRowThreadKey === threadKey}
+                          chatCard={chatCardByKey.get(threadKey) ?? null}
                           revealRef={routeRowThreadKey === threadKey ? revealActiveRow : undefined}
                           isRouteThread={routeThreadKey === threadKey}
                           readOpensPullRequestsInRightPanel={readOpensPullRequestsInRightPanel}

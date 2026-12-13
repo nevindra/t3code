@@ -25,6 +25,8 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
 } from "react";
+
+import { ChatPaneCloseButton } from "./ChatPaneControls";
 import { flushSync } from "react-dom";
 import { isTrailingDoubleClick } from "../Sidebar.logic";
 import { Badge } from "../ui/badge";
@@ -64,6 +66,8 @@ interface ChatHeaderProps {
   parentThreadLink: { threadId: ThreadId; title: string } | null;
   onOpenThread: (threadId: ThreadId) => void;
   rightPanelOpen: boolean;
+  /** What sits over the header's right end: the thread panel control, the window controls, or nothing. */
+  endInset?: "panel" | "controls" | "none" | undefined;
   /** Omitted where the project is a plain label: a thread pop-out starts no threads. */
   onNewThreadInProject?: (() => void) | undefined;
   onOpenProjectSettings?: (() => void) | undefined;
@@ -90,6 +94,7 @@ export const ChatHeader = memo(function ChatHeader({
   parentThreadLink,
   onOpenThread,
   rightPanelOpen,
+  endInset = rightPanelOpen ? "panel" : "controls",
   onNewThreadInProject,
   onOpenProjectSettings,
   onFindInThread,
@@ -290,10 +295,11 @@ export const ChatHeader = memo(function ChatHeader({
       ref={breadcrumbContainerRef}
       className={cn(
         "flex min-w-0 flex-1 items-center gap-2 sm:gap-3",
-        rightPanelOpen ? "pr-10" : "pr-24",
+        endInset === "panel" ? "pr-10" : endInset === "controls" ? "pr-24" : "pr-0",
       )}
       onContextMenu={handleHeaderContextMenu}
     >
+      <ChatPaneCloseButton />
       <WorkspaceBreadcrumb
         ariaLabel={gt`Thread breadcrumb`}
         className="flex-1 overflow-clip [overflow-clip-margin:2px]"

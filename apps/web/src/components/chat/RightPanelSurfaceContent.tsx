@@ -36,6 +36,7 @@ import { PullRequestsUnavailableState } from "../pullRequest/PullRequestsUnavail
 import {
   loadIssueDetailPanel,
   loadPullRequestDetailPanel,
+  loadThreadIssuesPanel,
   loadThreadPullRequestsPanel,
 } from "./rightPanelSurfacePreload";
 
@@ -50,6 +51,7 @@ const FilePreviewPanel = lazy(() => import("../files/FilePreviewPanel"));
 const PullRequestDetailPanel = lazy(() => trackRequiredChunkLoad(loadPullRequestDetailPanel));
 const IssueDetailPanel = lazy(() => trackRequiredChunkLoad(loadIssueDetailPanel));
 const ThreadPullRequestsPanel = lazy(() => trackRequiredChunkLoad(loadThreadPullRequestsPanel));
+const ThreadIssuesPanel = lazy(() => trackRequiredChunkLoad(loadThreadIssuesPanel));
 
 type RightPanelTerminalProps = Omit<
   PersistentThreadTerminalPanelProps,
@@ -261,6 +263,12 @@ export function RightPanelSurfaceContent(props: {
       return (
         <Suspense fallback={null}>
           <ThreadPullRequestsPanel threadRef={threadRef} />
+        </Suspense>
+      );
+    case "issues":
+      return (
+        <Suspense fallback={null}>
+          <ThreadIssuesPanel threadRef={threadRef} />
         </Suspense>
       );
     case "subagents":
