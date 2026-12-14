@@ -186,6 +186,8 @@ export function SidebarThreadGroup(props: {
   canPin: boolean;
   /** Pins the threads under the heading, or in Pinned unpins every pinned thread of the group. */
   onPin: (outlineId: string) => void;
+  /** The tree row the heading sits under, such as a boring sidebar project folder. */
+  navigationParent?: string | undefined;
   /** Dragging the heading moves the group. */
   draggable: boolean;
   /** The drag left the list, so the heading stays in place. */
@@ -281,7 +283,8 @@ export function SidebarThreadGroup(props: {
         type="button"
         data-sidebar-row={id}
         data-sidebar-parent={
-          section === "active" || section === "pinned" ? undefined : `shelf:${section}`
+          props.navigationParent ??
+          (section === "active" || section === "pinned" ? undefined : `shelf:${section}`)
         }
         aria-expanded={!collapsed}
         onClick={props.onToggle}
