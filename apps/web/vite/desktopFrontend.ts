@@ -67,6 +67,8 @@ export function desktopFrontendPlugin(
         res.writeHead(404).end();
         return;
       }
+      // Preview's compression runs after this, so it would gzip the bytes signed below.
+      delete req.headers["accept-encoding"];
       const { key, publicKey, fingerprint } = (identity ??= worktreeKey(
         server.config.root,
         keyDirectory,
